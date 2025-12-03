@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game Portal</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: linear-gradient(135deg,#667eea,#764ba2); color: #2d3748; }
+    .container { max-width: 1000px; margin: 30px auto; background: #fff; border-radius: 18px; box-shadow: 0 8px 36px rgba(0,0,0,0.13); padding: 30px; }
+    h1, h2 { text-align: center; }
+    .games-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(230px,1fr)); gap: 25px; margin-bottom: 30px; }
+    .game-card { padding: 19px; background: #f5f7fa; border-radius: 12px; box-shadow: 0 2px 7px rgba(0,0,0,.06); }
+    .game-card h3 { margin: 0 0 6px 0; }
+    .publisher { color: #888; font-size: 0.9em; margin-bottom: 7px;}
+    .play-btn, .edit-btn { margin: 7px 0 0; background: #667eea; color: white; padding: 8px 17px; border-radius: 7px; border: none; text-align: center; text-decoration: none; cursor: pointer;}
+    .edit-btn { background: #764ba2; margin-left: 10px;}
+    .create-game-btn { display: block; margin: 38px auto 20px; padding: 12px 26px; background: #764ba2; color: white; border: none; border-radius: 25px; font-size: 1.1em; cursor: pointer; }
+    .studio { background: #edf2f6; padding: 22px; border-radius: 15px; margin-top: 12px; max-width: 530px; margin: 12px auto; display: none; }
+    .studio input, .studio textarea { width: 100%; padding: 9px; border-radius: 6px; border: 1px solid #888; margin-bottom: 7px;}
+    .studio button { margin-right: 8px; }
+    #preview-area { margin-top: 15px; background: #e8eaf6; border-radius: 7px; padding: 14px; min-height: 120px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Game Portal</h1>
+    <p>Play games below, or <b>create your own</b> and publish them! Games show the username of their publisher; only the creator can edit their own games.</p>
+    <button class="create-game-btn" onclick="showStudio()">+ Create Game</button>
+    <div id="studio" class="studio">
+      <h2 id="studioTitle">Game Creation Studio</h2>
+      <input id="userName" placeholder="Your Username" required /><br>
+      <input id="gameTitle" placeholder="Game Title" /><br>
+      <textarea id="gamePrompt" placeholder='Describe your game, e.g. "Dodge obstacles in space!"'></textarea><br>
+      <button onclick="generateGame()">Generate Game</button>
+      <button onclick="publishGame()">Publish to Portal</button>
+      <button id="studioCancelBtn" onclick="hideStudio()" style="background:#aaa;color:#fff;">Cancel</button>
+      <div id="preview-area"></div>
+    </div>
+    <h2>Games</h2>
+    <div class="games-grid" id="gamesContainer"></div>
+  </div>
+  <script>
+    // Demo games array, each with a user
+    let games = [
+      {
+        name: "Demo Arcade",
+        description: "Avoid falling red circles with arrow keys.",
+        code: `GAME_ARCADE`,
+        publisher: "Guest"
+      }
+    ];
+    let editingGameIndex = null;
+
+    function showStudio(editIdx) {
+      document.getElementById('studio').style.display = 'block';
+      document.getElementById('preview-area').innerHTML = '';
+      document.getElementById('studioTitle').textContent = editIdx !== undefined ? "Edit Your Game" : "Game Creation Studio";
+      if (editIdx !== undefined) {
+        editingGameIndex = editIdx;
+        const game = games[editIdx];
+        document.getElementById('userName').value = game.publisher;
+        document.getElementById('gameTitle').value = game.name;
+        document.getElementById('gamePrompt').value = game.description;
+        document.getElementById('publishGameBtn').textContent = "Update Game";
+      } else {
+        document.getElementById('userName').value = '';
+        document.getElementById('gameTitle').value = '';
+        document.getElementById('gamePrompt').value = '';
+        editingGameIndex = null;
+        document.getElementById('publishGameBtn').textContent = "Publish to Portal";
+      }
+    }
+    function hideStudio() {
+      document.getElementById('studio').style.display = 'none';
+      editingGameIndex = null;
+    }
+    // Dummy game generator: always makes arcade game template for demo
+    function generateGame() {
+      document.getElementById('preview-area').innerHTML = `<iframe srcdoc="${arcadeGameHTML()}" style='width:340px;height:250px;border:1px solid #667eea;border-radius:9px;'></iframe>
+        <small>For demo, only an arcade game is made. Edit the template to add more!</small>`;
+    }
+    function publishGame() {
+      const user = document.getElementById('userName').value.trim();
+      const title = document.getElementById('gameTitle').value.trim() || "Untitled Game";
+      const desc = document.getElementById('gamePrompt').value.trim();
+      if (!user || !desc) return alert("Enter your username and game idea!");
+      if (editingGameIndex !== null) {
+        // Only allow update if user matches original publisher
+        if (games[editingGameIndex].publisher !== user) return alert("Only the publisher can edit this game!");
+        games[editingGameIndex].name = title;
+        games[editingGameIndex].description = desc;
+        games[editingGameIndex].code = arcadeGameHTML();
+      } else {
+        games.push({ name: title, description: desc, code: arcadeGameHTML(), publisher: user });
+      }
+      renderGames();
+      hideStudio();
+    }
+    function renderGames() {
+      const container = document.getElementById('gamesContainer');
+      container.innerHTML = '';
+      games.forEach((game, idx) => {
+        container.innerHTML += `
+          <div class="game-card">
+            <h3>${game.name}</h3>  
+            <div class="publisher">by ${game.publisher}</div>
+            <p>${game.description}</p>
+            <button class="play-btn" onclick="playGame('${escapeHTML(game.code)}')">Play Now</button>
+            <button class="edit-btn" onclick="editGame(${idx})">Edit</button>
+          </div>
+        `;
+      });
+    }
+    function playGame(code) {
+      if (code === 'GAME_ARCADE') code = arcadeGameHTML();
+      const w = window.open("", "", "width=440,height=370");
+      w.document.write(code);
+      w.document.close();
+    }
+    function editGame(idx) {
+      const username = prompt("Enter your username to edit this game:");
+      if (username && username.trim() === games[idx].publisher) {
+        showStudio(idx);
+      } else {
+        alert("Only the original publisher can edit this game.");
+      }
+    }
+    // Arcade game template as HTML string
+    function arcadeGameHTML() {
+      return `<html><head><title>Arcade Game</title>
+      <style>body{margin:0;}canvas{background:#222;display:block;margin:auto;margin-top:30px;border-radius:10px;}</style>
+      </head><body>
+      <canvas id='gameCanvas' width='400' height='300'></canvas>
+      <script>
+      const canvas=document.getElementById('gameCanvas'),ctx=canvas.getContext('2d');
+      const player={x:200,y:250,radius:15,speed:5};
+      let obstacles=[],score=0,lastSpawn=Date.now(),keys={},active=true;
+      function draw(){ctx.fillStyle="#1E1E1E";ctx.fillRect(0,0,400,300);
+        ctx.fillStyle="#0f0";ctx.beginPath();ctx.arc(player.x,player.y,player.radius,0,2*Math.PI);ctx.fill();
+        ctx.fillStyle="#f00";obstacles.forEach(ob=>{ctx.beginPath();ctx.arc(ob.x,ob.y,ob.radius,0,2*Math.PI);ctx.fill();});
+        ctx.fillStyle="#fff";ctx.font="16px Arial";ctx.fillText("Score: "+score,10,20);}
+      function update(){
+        if(keys['ArrowLeft']&&player.x>player.radius)player.x-=player.speed;
+        if(keys['ArrowRight']&&player.x<400-player.radius)player.x+=player.speed;
+        if(keys['ArrowUp']&&player.y>player.radius)player.y-=player.speed;
+        if(keys['ArrowDown']&&player.y<300-player.radius)player.y+=player.speed;
+        if(Date.now()-lastSpawn>1200){obstacles.push({x:Math.random()*400,y:-20,radius:12,speed:2+Math.random()*2});lastSpawn=Date.now();}
+        obstacles.forEach(ob=>ob.y+=ob.speed);obstacles=obstacles.filter(ob=>ob.y<320);score++;
+        for(const ob of obstacles){const dx=ob.x-player.x,dy=ob.y-player.y;
+            if(Math.sqrt(dx*dx+dy*dy)<player.radius+ob.radius){alert("Game Over! Final Score: "+score);active=false;return;}}
+        draw();if(active)requestAnimationFrame(update);}
+      document.addEventListener("keydown",e=>keys[e.key]=true);
+      document.addEventListener("keyup",e=>keys[e.key]=false);
+      draw();update();
+      <\/script></body></html>`;
+    }
+    function escapeHTML(str) { return str.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+    // Initial render
+    renderGames();
+  </script>
+</body>
+</html>

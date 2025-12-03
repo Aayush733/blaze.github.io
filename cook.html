@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blaze Kitchen - Spicy Recipe Collection</title>
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2c0d0d 100%);
+            color: #fff;
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2c0d0d 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+
+        .loading-logo {
+            width: 150px;
+            height: 150px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .loading-logo img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            box-shadow: 0 0 30px rgba(255, 107, 53, 0.5);
+        }
+
+        .loading-text {
+            font-size: 1.5rem;
+            color: #ff6b35;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .loading-bar {
+            width: 300px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .loading-progress {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ff6b35, #ffd700);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        /* Header Styles */
+        header {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px 0;
+            border-bottom: 2px solid #ff6b35;
+            box-shadow: 0 4px 20px rgba(255, 107, 53, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.5);
+        }
+
+        .logo-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .logo-text {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #ff6b35, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 10px rgba(255, 107, 53, 0.5);
+        }
+
+        .tagline {
+            font-size: 0.9rem;
+            color: #ccc;
+            margin-top: 5px;
+        }
+
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .auth-btn {
+            background: rgba(255, 107, 53, 0.2);
+            border: 1px solid #ff6b35;
+            color: #ff6b35;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .auth-btn:hover {
+            background: rgba(255, 107, 53, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-btn {
+            background: linear-gradient(135deg, #ff6b35, #f7931e);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .dropdown-btn:hover {
+            background: linear-gradient(135deg, #ff4500, #ff6b35);
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background: rgba(0, 0, 0, 0.9);
+            min-width: 200px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            z-index: 1;
+            border: 1px solid #ff6b35;
+            overflow: hidden;
+        }
+
+        .dropdown-content a {
+            color: #fff;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            transition: all 0.3s ease;
+            border-bottom: 1px solid rgba(255, 107, 53, 0.3);
+        }
+
+        .dropdown-content a:hover {
+            background: rgba(255, 107, 53, 0.3);
+        }
+
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+
+        /* Navigation */
+        nav {
+            margin: 30px 0;
+        }
+
+        .nav-container {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 107, 53, 0.3);
+            box-shadow: 0 4px 0 #ff4500;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 0 #ff4500;
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(135deg, #ff4500, #ff6b35);
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #ff4500;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        /* Categories Sidebar */
+        .categories {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 107, 53, 0.3);
+        }
+
+        .categories h2 {
+            color: #ff6b35;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+
+        .category-list {
+            list-style: none;
+        }
+
+        .category-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .category-item:hover {
+            background: rgba(255, 107, 53, 0.3);
+            transform: translateX(5px);
+        }
+
+        .category-item.active {
+            background: linear-gradient(135deg, #ff6b35, #f7931e);
+            box-shadow: 0 4px 10px rgba(255, 107, 53, 0.5);
+        }
+
+        .heat-indicator {
+            font-size: 1.2rem;
+        }
+
+        /* Recipe Grid */
+        .recipe-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .recipe-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 107, 53, 0.2);
+        }
+
+        .recipe-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(255, 107, 53, 0.4);
+            border-color: #ff6b35;
+        }
+
+        .recipe-image {
+            height: 200px;
+            background: linear-gradient(135deg, #ff6b35, #f7931e);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+        }
+
+        .recipe-publisher {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .publisher-avatar {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: #ff6b35;
+            font-weight: bold;
+        }
+
+        .recipe-content {
+            padding: 20px;
+        }
+
+        .recipe-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .recipe-title {
+            font-size: 1.4rem;
+            color: #ffd700;
+        }
+
+        .recipe-heat {
+            font-size: 1.2rem;
+        }
+
+        .recipe-meta {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            color: #ccc;
+        }
+
+        .recipe-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .recipe-description {
+            color: #ddd;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+
+        .recipe-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            color: #ccc;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+            padding: 5px 10px;
+            border-radius: 15px;
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ff6b35;
+        }
+
+        .action-btn.active {
+            color: #ff6b35;
+        }
+
+        .view-recipe-btn {
+            background: linear-gradient(135deg, #ff6b35, #f7931e);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .view-recipe-btn:hover {
+            background: linear-gradient(135deg, #ff4500, #ff6b35);
+            transform: translateY(-2px);
+        }
+
+        /* Search Section */
+        .search-section {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .search-box {
+            display: flex;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 25px 0 0 25px;
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 1rem;
+        }
+
+        .search-btn {
+            background: linear-gradient(135deg, #ff6b35, #f7931e);
+            border: none;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 0 25px 25px 0;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Recipe Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #2c0d0d 0%, #1a1a1a 100%);
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 800px;
+            position: relative;
+            border: 2px solid #ff6b35;
+            box-shadow: 0 0 50px rgba(255, 107, 53, 0.5);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #ff6b35;
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .modal-title {
+            font-size: 2.5rem;
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+
+        .modal-heat {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+
+        .modal-meta {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .ingredients-section, .instructions-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            color: #ff6b35;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+            border-bottom: 2px solid #ff6b35;
+            padding-bottom: 5px;
+        }
+
+        .ingredients-list {
+            list-style: none;
+        }
+
+        .ingredients-list li {
+            padding: 10px;
+            border-bottom: 1px solid rgba(255, 107, 53, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ingredients-list li:before {
+            content: "🔥";
+        }
+
+        .instructions-list {
+            list-style: none;
+            counter-reset: instruction-counter;
+        }
+
+        .instructions-list li {
+            counter-increment: instruction-counter;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: rgba(255, 107, 53, 0.1);
+            border-radius: 10px;
+            border-left: 4px solid #ff6b35;
+        }
+
+        .instructions-list li:before {
+            content: counter(instruction-counter);
+            background: #ff6b35;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-weight: bold;
+        }
+
+        /* Add Recipe Button */
+        .add-recipe-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff6b35, #f7931e);
+            border: none;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(255, 107, 53, 0.5);
+            transition: all 0.3s ease;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .add-recipe-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(255, 107, 53, 0.7);
+        }
+
+        .add-recipe-tooltip {
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .add-recipe-btn:hover .add-recipe-tooltip {
+            opacity: 1;
+        }
+
+        /* Add Recipe Modal */
+        .add-recipe-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1001;
+            overflow-y: auto;
+        }
+
+        .add-recipe-content {
+            background: linear-gradient(135deg, #2c0d0d 0%, #1a1a1a 100%);
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 600px;
+            position: relative;
+            border: 2px solid #ff6b35;
+            box-shadow: 0 0 50px rgba(255, 107, 53, 0.5);
+        }
+
+        .add-recipe-step {
+            display: none;
+        }
+
+        .add-recipe-step.active {
+            display: block;
+        }
+
+        .step-title {
+            color: #ff6b35;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.8rem;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ffd700;
+        }
+
+        .input-group input, .input-group textarea, .input-group select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 107, 53, 0.5);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+        }
+
+        .input-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .ingredient-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .ingredient-item input {
+            flex: 1;
+        }
+
+        .remove-ingredient {
+            background: #ff4500;
+            border: none;
+            color: white;
+            width: 40px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .add-ingredient-btn {
+            background: rgba(255, 107, 53, 0.3);
+            border: 1px dashed #ff6b35;
+            color: #ff6b35;
+            padding: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .add-ingredient-btn:hover {
+            background: rgba(255, 107, 53, 0.5);
+        }
+
+        .instruction-box {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #ff6b35;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .nav-btn-step {
+            background: linear-gradient(135deg, #ff6b35, #f7931e);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn-step:hover {
+            background: linear-gradient(135deg, #ff4500, #ff6b35);
+        }
+
+        .nav-btn-step:disabled {
+            background: rgba(255, 107, 53, 0.3);
+            cursor: not-allowed;
+        }
+
+        /* Login/Signup Modal */
+        .auth-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1002;
+        }
+
+        .auth-content {
+            background: linear-gradient(135deg, #2c0d0d 0%, #1a1a1a 100%);
+            margin: 100px auto;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 400px;
+            position: relative;
+            border: 2px solid #ff6b35;
+            box-shadow: 0 0 50px rgba(255, 107, 53, 0.5);
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 107, 53, 0.5);
+        }
+
+        .auth-tab {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .auth-tab.active {
+            color: #ff6b35;
+            border-bottom: 2px solid #ff6b35;
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 30px;
+            margin-top: 50px;
+            border-top: 1px solid rgba(255, 107, 53, 0.3);
+            color: #ccc;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+           
+            .categories {
+                order: 2;
+            }
+           
+            .recipe-grid {
+                order: 1;
+            }
+           
+            .nav-container {
+                flex-direction: column;
+            }
+           
+            .logo-text {
+                font-size: 1.5rem;
+            }
+           
+            .header-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+           
+            .user-actions {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loading-screen">
+        <div class="loading-logo">
+            <img src="https://mail.google.com/mail/u/0?ui=2&ik=dcbc090c5d&attid=0.6&permmsgid=msg-f:1850144189643048734&th=19ad085686ed471e&view=att&disp=safe&realattid=f_mil8qjp45&zw" alt="Blaze Kitchen Logo">
+        </div>
+        <div class="loading-text">Igniting Your Culinary Journey...</div>
+        <div class="loading-bar">
+            <div class="loading-progress" id="loading-progress"></div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="container header-container">
+            <div class="logo-container">
+                <div class="logo-img">
+                    <img src="https://mail.google.com/mail/u/0?ui=2&ik=dcbc090c5d&attid=0.6&permmsgid=msg-f:1850144189643048734&th=19ad085686ed471e&view=att&disp=safe&realattid=f_mil8qjp45&zw" alt="Blaze Kitchen Logo">
+                </div>
+                <div>
+                    <div class="logo-text">BLAZE KITCHEN</div>
+                    <div class="tagline">Where Every Dish Ignites Your Culinary Spirit!</div>
+                </div>
+            </div>
+            <div class="user-actions">
+                <button class="auth-btn" id="login-btn">Log In</button>
+                <button class="auth-btn" id="signup-btn">Sign Up</button>
+                <div class="dropdown">
+                    <button class="dropdown-btn">Explore</button>
+                    <div class="dropdown-content">
+                        <a href="https://www.allrecipes.com" target="_blank">All Recipes</a>
+                        <a href="https://www.foodnetwork.com" target="_blank">Food Network</a>
+                        <a href="https://www.epicurious.com" target="_blank">Epicurious</a>
+                        <a href="https://www.bonappetit.com" target="_blank">Bon Appétit</a>
+                        <a href="https://www.tasty.co" target="_blank">Tasty</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Navigation -->
+        <nav>
+            <div class="nav-container">
+                <button class="nav-btn active" onclick="showSection('all')">All Recipes</button>
+                <button class="nav-btn" onclick="showSection('favorites')">My Favorites</button>
+                <button class="nav-btn" onclick="showSection('search')">Search</button>
+                <button class="nav-btn" onclick="showRandomRecipe()">Surprise Me!</button>
+            </div>
+        </nav>
+
+        <!-- Search Section -->
+        <div class="search-section" id="search-section">
+            <h2>Find Your Perfect Recipe</h2>
+            <div class="search-box">
+                <input type="text" class="search-input" placeholder="Search for recipes or ingredients..." id="search-input">
+                <button class="search-btn" onclick="searchRecipes()">Search</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Categories Sidebar -->
+            <div class="categories">
+                <h2>🔥 Cuisine Categories</h2>
+                <ul class="category-list" id="category-list">
+                    <!-- Categories will be populated by JavaScript -->
+                </ul>
+            </div>
+
+            <!-- Recipe Grid -->
+            <div class="recipe-grid" id="recipe-grid">
+                <!-- Recipes will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Recipe Button -->
+    <button class="add-recipe-btn" id="add-recipe-btn">
+        +
+        <span class="add-recipe-tooltip">Add Recipe</span>
+    </button>
+
+    <!-- Recipe Modal -->
+    <div class="modal" id="recipe-modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal()">×</button>
+            <div class="modal-header">
+                <h2 class="modal-title" id="modal-title">Recipe Name</h2>
+                <div class="modal-heat" id="modal-heat">🔥🔥🔥</div>
+                <div class="modal-meta">
+                    <span>⏱️ <span id="modal-time">30 mins</span></span>
+                    <span>⚡ <span id="modal-difficulty">Medium</span></span>
+                    <span>🍽️ <span id="modal-servings">4 servings</span></span>
+                </div>
+            </div>
+            <div class="ingredients-section">
+                <h3 class="section-title">Ingredients</h3>
+                <ul class="ingredients-list" id="modal-ingredients">
+                    <!-- Ingredients will be populated by JavaScript -->
+                </ul>
+            </div>
+            <div class="instructions-section">
+                <h3 class="section-title">Instructions</h3>
+                <ol class="instructions-list" id="modal-instructions">
+                    <!-- Instructions will be populated by JavaScript -->
+                </ol>
+            </div>
+            <div class="recipe-actions">
+                <button class="action-btn" id="like-btn">👍 <span id="like-count">0</span></button>
+                <button class="action-btn" id="dislike-btn">👎 <span id="dislike-count">0</span></button>
+                <button class="action-btn" id="comment-btn">💬 Comments</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Recipe Modal -->
+    <div class="add-recipe-modal" id="add-recipe-modal">
+        <div class="add-recipe-content">
+            <button class="close-modal" onclick="closeAddRecipeModal()">×</button>
+           
+            <!-- Step 1: Ingredients -->
+            <div class="add-recipe-step active" id="step1">
+                <h2 class="step-title">Add Ingredients</h2>
+                <div class="input-group">
+                    <label>Ingredients:</label>
+                    <div id="ingredients-container">
+                        <div class="ingredient-item">
+                            <input type="text" placeholder="Enter ingredient" class="ingredient-input">
+                            <button class="remove-ingredient" onclick="removeIngredient(this)">×</button>
+                        </div>
+                    </div>
+                    <button class="add-ingredient-btn" onclick="addIngredient()">+ Add Another Ingredient</button>
+                </div>
+                <div class="nav-buttons">
+                    <button class="nav-btn-step" disabled>Previous</button>
+                    <button class="nav-btn-step" onclick="nextStep(2)">Next</button>
+                </div>
+            </div>
+           
+            <!-- Step 2: Instructions -->
+            <div class="add-recipe-step" id="step2">
+                <h2 class="step-title">Add Instructions</h2>
+                <div class="input-group">
+                    <label>Instructions:</label>
+                    <textarea id="instructions-input" placeholder="Enter each instruction on a new line"></textarea>
+                </div>
+                <div class="nav-buttons">
+                    <button class="nav-btn-step" onclick="prevStep(1)">Previous</button>
+                    <button class="nav-btn-step" onclick="processInstructions()">Next</button>
+                </div>
+            </div>
+           
+            <!-- Step 3: Review Instructions -->
+            <div class="add-recipe-step" id="step3">
+                <h2 class="step-title">Review Instructions</h2>
+                <div id="instructions-review">
+                    <!-- Instructions will be displayed here -->
+                </div>
+                <div class="nav-buttons">
+                    <button class="nav-btn-step" onclick="prevStep(2)">Previous</button>
+                    <button class="nav-btn-step" onclick="nextStep(4)">Next</button>
+                </div>
+            </div>
+           
+            <!-- Step 4: Final Details -->
+            <div class="add-recipe-step" id="step4">
+                <h2 class="step-title">Final Details</h2>
+                <div class="input-group">
+                    <label>Recipe Name:</label>
+                    <input type="text" id="recipe-name-input" placeholder="Enter recipe name">
+                </div>
+                <div class="input-group">
+                    <label>Cooking Time:</label>
+                    <input type="text" id="cooking-time-input" placeholder="e.g., 30 mins">
+                </div>
+                <div class="input-group">
+                    <label>Difficulty:</label>
+                    <select id="difficulty-input">
+                        <option value="Easy">Easy</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Hard">Hard</option>
+                        <option value="Expert">Expert</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Servings:</label>
+                    <input type="text" id="servings-input" placeholder="e.g., 4 servings">
+                </div>
+                <div class="input-group">
+                    <label>Heat Level:</label>
+                    <select id="heat-input">
+                        <option value="🔥">Mild (🔥)</option>
+                        <option value="🔥🔥">Medium (🔥🔥)</option>
+                        <option value="🔥🔥🔥">Hot (🔥🔥🔥)</option>
+                        <option value="🔥🔥🔥🔥">Extra Hot (🔥🔥🔥🔥)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Category:</label>
+                    <select id="category-input">
+                        <option value="American Classics">American Classics</option>
+                        <option value="Indian Spices">Indian Spices</option>
+                        <option value="Japanese Artistry">Japanese Artistry</option>
+                        <option value="Italian Passion">Italian Passion</option>
+                        <option value="Mexican Fiesta">Mexican Fiesta</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="nav-buttons">
+                    <button class="nav-btn-step" onclick="prevStep(3)">Previous</button>
+                    <button class="nav-btn-step" onclick="publishRecipe()">Publish Recipe</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login/Signup Modal -->
+    <div class="auth-modal" id="auth-modal">
+        <div class="auth-content">
+            <button class="close-modal" onclick="closeAuthModal()">×</button>
+            <div class="auth-tabs">
+                <div class="auth-tab active" onclick="showAuthForm('login')">Log In</div>
+                <div class="auth-tab" onclick="showAuthForm('signup')">Sign Up</div>
+            </div>
+           
+            <div class="auth-form active" id="login-form">
+                <div class="input-group">
+                    <label>Username or Email:</label>
+                    <input type="text" id="login-username">
+                </div>
+                <div class="input-group">
+                    <label>Password:</label>
+                    <input type="password" id="login-password">
+                </div>
+                <button class="nav-btn-step" style="width: 100%;" onclick="login()">Log In</button>
+            </div>
+           
+            <div class="auth-form" id="signup-form">
+                <div class="input-group">
+                    <label>Username:</label>
+                    <input type="text" id="signup-username">
+                </div>
+                <div class="input-group">
+                    <label>Email:</label>
+                    <input type="email" id="signup-email">
+                </div>
+                <div class="input-group">
+                    <label>Password:</label>
+                    <input type="password" id="signup-password">
+                </div>
+                <div class="input-group">
+                    <label>Confirm Password:</label>
+                    <input type="password" id="signup-confirm">
+                </div>
+                <button class="nav-btn-step" style="width: 100%;" onclick="signup()">Sign Up</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>🔥 Blaze Kitchen - Igniting Passion in Every Bite Since 2024 🔥</p>
+            <p>Created with ❤️ for food enthusiasts worldwide</p>
+        </div>
+    </footer>
+
+    <script>
+        // Loading Screen Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const loadingScreen = document.getElementById('loading-screen');
+            const loadingProgress = document.getElementById('loading-progress');
+            
+            // Simulate loading progress
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    
+                    // Hide loading screen after a short delay
+                    setTimeout(() => {
+                        loadingScreen.style.opacity = '0';
+                        setTimeout(() => {
+                            loadingScreen.style.display = 'none';
+                            // Initialize the app after loading
+                            initializeApp();
+                        }, 500);
+                    }, 300);
+                }
+                loadingProgress.style.width = `${progress}%`;
+            }, 200);
+        });
+
+        // Recipe Data
+        const recipes = {
+            "American Classics": [
+                {
+                    name: "Blazin' Burger Supreme",
+                    ingredients: ["1lb prime beef blend", "4 brioche buns", "4 slices pepper jack cheese", "8 strips applewood bacon", "1 red onion", "2 tomatoes", "Blaze sauce", "Jalapeños", "Lettuce"],
+                    instructions: [
+                        "Form beef into 4 thick patties and season with Blaze rub",
+                        "Grill over open flame 4-5 minutes per side",
+                        "Add cheese during last minute of cooking",
+                        "Toast buns with garlic butter",
+                        "Build burger with all toppings and generous Blaze sauce"
+                    ],
+                    time: "25 mins",
+                    difficulty: "Medium",
+                    servings: "4",
+                    heat: "🔥🔥🔥",
+                    category: "American Classics",
+                    publisher: "Chef Mike",
+                    likes: 42,
+                    dislikes: 3
+                },
+                {
+                    name: "Inferno Mac & Cheese",
+                    ingredients: ["1lb elbow pasta", "2 cups sharp cheddar", "1 cup pepper jack", "2 cups heavy cream", "1/2 cup Blaze butter", "1/4 cup flour", "1 cup panko breadcrumbs", "1 tsp cayenne pepper"],
+                    instructions: [
+                        "Cook pasta al dente according to package",
+                        "Melt butter and whisk in flour to create roux",
+                        "Slowly add cream while whisking continuously",
+                        "Add shredded cheeses and stir until smooth",
+                        "Mix in cooked pasta and transfer to baking dish",
+                        "Top with spicy breadcrumb mix and bake at 375°F for 20 mins"
+                    ],
+                    time: "45 mins",
+                    difficulty: "Medium",
+                    servings: "6",
+                    heat: "🔥🔥",
+                    category: "American Classics",
+                    publisher: "SpiceMaster",
+                    likes: 38,
+                    dislikes: 2
+                }
+            ],
+            "Indian Spices": [
+                {
+                    name: "Blazing Butter Chicken",
+                    ingredients: ["2lbs chicken thighs", "1 cup yogurt", "2 cups tomato puree", "1/2 cup butter", "1 cup heavy cream", "2 tbsp garam masala", "1 inch ginger", "4 cloves garlic", "2 tsp Kashmiri chili"],
+                    instructions: [
+                        "Marinate chicken in yogurt and spices for 4 hours",
+                        "Grill chicken until slightly charred",
+                        "Sauté ginger and garlic in butter",
+                        "Add tomato puree and simmer for 15 mins",
+                        "Add cream and grilled chicken",
+                        "Simmer for 10 mins and garnish with cilantro"
+                    ],
+                    time: "1 hour",
+                    difficulty: "Medium",
+                    servings: "4",
+                    heat: "🔥🔥🔥",
+                    category: "Indian Spices",
+                    publisher: "CurryQueen",
+                    likes: 67,
+                    dislikes: 4
+                }
+            ],
+            "Japanese Artistry": [
+                {
+                    name: "Blaze Dragon Rolls",
+                    ingredients: ["3 cups sushi rice", "4 nori sheets", "8oz fresh tuna", "1 avocado", "1 cucumber", "1/2 cup spicy mayo", "Unagi sauce", "Sesame seeds"],
+                    instructions: [
+                        "Prepare sushi rice with rice vinegar",
+                        "Slice fish and vegetables into thin strips",
+                        "Layout nori on bamboo mat",
+                        "Spread rice evenly, add fillings",
+                        "Roll tightly using mat",
+                        "Slice and top with sauces"
+                    ],
+                    time: "1 hour",
+                    difficulty: "Expert",
+                    servings: "4",
+                    heat: "🔥",
+                    category: "Japanese Artistry",
+                    publisher: "SushiMaster",
+                    likes: 44,
+                    dislikes: 2
+                }
+            ],
+            "Italian Passion": [
+                {
+                    name: "Blaze-Kissed Pizza",
+                    ingredients: ["4 cups 00 flour", "2 cups San Marzano tomatoes", "8oz fresh mozzarella", "Fresh basil", "Extra virgin olive oil", "2 tsp yeast", "1 tsp salt"],
+                    instructions: [
+                        "Prepare dough and ferment for 24 hours",
+                        "Stretch dough by hand into rounds",
+                        "Top with crushed tomatoes",
+                        "Add torn mozzarella and basil leaves",
+                        "Bake in blazing hot oven (900°F) for 90 seconds",
+                        "Drizzle with olive oil before serving"
+                    ],
+                    time: "24+ hours",
+                    difficulty: "Medium",
+                    servings: "2 pizzas",
+                    heat: "🔥🔥🔥",
+                    category: "Italian Passion",
+                    publisher: "PizzaPro",
+                    likes: 58,
+                    dislikes: 2
+                }
+            ],
+            "Mexican Fiesta": [
+                {
+                    name: "Blazing Tacos al Pastor",
+                    ingredients: ["2lbs pork shoulder", "3 tbsp achiote paste", "1 pineapple", "16 corn tortillas", "1 white onion", "Fresh cilantro", "4 guajillo chilies", "1 cup orange juice"],
+                    instructions: [
+                        "Marinate pork in adobo sauce overnight",
+                        "Roast in oven at 375°F for 2 hours",
+                        "Slice thin while cooking",
+                        "Warm tortillas on comal",
+                        "Serve with pineapple, onion, and cilantro",
+                        "Top with spicy salsa verde"
+                    ],
+                    time: "3 hours",
+                    difficulty: "Medium",
+                    servings: "8",
+                    heat: "🔥🔥🔥🔥",
+                    category: "Mexican Fiesta",
+                    publisher: "TacoExpert",
+                    likes: 73,
+                    dislikes: 4
+                }
+            ]
+        };
+
+        // User state
+        let currentUser = null;
+        let isLoggedIn = false;
+
+        // Initialize the app
+        function initializeApp() {
+            populateCategories();
+            displayRecipes('all');
+           
+            // Add event listeners
+            document.getElementById('add-recipe-btn').addEventListener('click', handleAddRecipeClick);
+            document.getElementById('login-btn').addEventListener('click', openAuthModal);
+            document.getElementById('signup-btn').addEventListener('click', openAuthModal);
+           
+            // Check if user is logged in (for demo purposes)
+            checkLoginStatus();
+        }
+
+        // Check login status
+        function checkLoginStatus() {
+            // For demo purposes, we'll check localStorage
+            const savedUser = localStorage.getItem('blazeKitchenUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                isLoggedIn = true;
+                updateUserInterface();
+            }
+        }
+
+        // Update UI based on login status
+        function updateUserInterface() {
+            const loginBtn = document.getElementById('login-btn');
+            const signupBtn = document.getElementById('signup-btn');
+           
+            if (isLoggedIn) {
+                loginBtn.textContent = currentUser.username;
+                signupBtn.textContent = "Log Out";
+                signupBtn.onclick = logout;
+            } else {
+                loginBtn.textContent = "Log In";
+                signupBtn.textContent = "Sign Up";
+                signupBtn.onclick = openAuthModal;
+            }
+        }
+
+        // Populate categories
+        function populateCategories() {
+            const categoryList = document.getElementById('category-list');
+            categoryList.innerHTML = '';
+           
+            for (const category in recipes) {
+                const item = document.createElement('li');
+                item.className = 'category-item';
+                item.innerHTML = `
+                    <span class="heat-indicator">🔥</span>
+                    <span>${category}</span>
+                `;
+                item.onclick = () => filterByCategory(category);
+                categoryList.appendChild(item);
+            }
+        }
+
+        // Display recipes
+        function displayRecipes(filter = 'all', searchTerm = '') {
+            const recipeGrid = document.getElementById('recipe-grid');
+            recipeGrid.innerHTML = '';
+           
+            let allRecipes = [];
+           
+            // Collect all recipes
+            for (const category in recipes) {
+                recipes[category].forEach(recipe => {
+                    recipe.category = category;
+                    allRecipes.push(recipe);
+                });
+            }
+           
+            // Apply filters
+            let filteredRecipes = allRecipes;
+           
+            if (filter !== 'all') {
+                filteredRecipes = allRecipes.filter(recipe => recipe.category === filter);
+            }
+           
+            if (searchTerm) {
+                filteredRecipes = filteredRecipes.filter(recipe =>
+                    recipe.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    recipe.ingredients.some(ing => ing.toLowerCase().includes(searchTerm.toLowerCase()))
+                );
+            }
+           
+            // Display recipes
+            filteredRecipes.forEach(recipe => {
+                const card = document.createElement('div');
+                card.className = 'recipe-card';
+                card.innerHTML = `
+                    <div class="recipe-image">
+                        <div class="recipe-publisher">
+                            <div class="publisher-avatar">${recipe.publisher.charAt(0)}</div>
+                            <span>${recipe.publisher}</span>
+                        </div>
+                        🍳
+                    </div>
+                    <div class="recipe-content">
+                        <div class="recipe-header">
+                            <h3 class="recipe-title">${recipe.name}</h3>
+                            <div class="recipe-heat">${recipe.heat}</div>
+                        </div>
+                        <div class="recipe-meta">
+                            <span>⏱️ ${recipe.time}</span>
+                            <span>⚡ ${recipe.difficulty}</span>
+                            <span>🍽️ ${recipe.servings}</span>
+                        </div>
+                        <p class="recipe-description">A ${recipe.category.toLowerCase()} masterpiece that will ignite your taste buds with flavor and passion.</p>
+                        <div class="recipe-actions">
+                            <button class="action-btn" onclick="handleLike('${recipe.category}', '${recipe.name}')">👍 ${recipe.likes}</button>
+                            <button class="action-btn" onclick="handleDislike('${recipe.category}', '${recipe.name}')">👎 ${recipe.dislikes}</button>
+                            <button class="action-btn" onclick="openRecipe('${recipe.category}', '${recipe.name}')">💬 Comments</button>
+                        </div>
+                        <button class="view-recipe-btn" onclick="openRecipe('${recipe.category}', '${recipe.name}')">View Recipe</button>
+                    </div>
+                `;
+                recipeGrid.appendChild(card);
+            });
+        }
+
+        // Filter by category
+        function filterByCategory(category) {
+            // Update active category
+            document.querySelectorAll('.category-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+           
+            displayRecipes(category);
+        }
+
+        // Show section
+        function showSection(section) {
+            // Update active nav button
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+           
+            if (section === 'search') {
+                document.getElementById('search-section').style.display = 'block';
+                displayRecipes('all');
+            } else {
+                document.getElementById('search-section').style.display = 'none';
+                displayRecipes(section);
+            }
+        }
+
+        // Search recipes
+        function searchRecipes() {
+            const searchTerm = document.getElementById('search-input').value;
+            displayRecipes('all', searchTerm);
+        }
+
+        // Open recipe modal
+        function openRecipe(category, recipeName) {
+            const recipe = recipes[category].find(r => r.name === recipeName);
+            if (!recipe) return;
+           
+            document.getElementById('modal-title').textContent = recipe.name;
+            document.getElementById('modal-heat').textContent = recipe.heat;
+            document.getElementById('modal-time').textContent = recipe.time;
+            document.getElementById('modal-difficulty').textContent = recipe.difficulty;
+            document.getElementById('modal-servings').textContent = recipe.servings;
+            document.getElementById('like-count').textContent = recipe.likes;
+            document.getElementById('dislike-count').textContent = recipe.dislikes;
+           
+            // Populate ingredients
+            const ingredientsList = document.getElementById('modal-ingredients');
+            ingredientsList.innerHTML = '';
+            recipe.ingredients.forEach(ingredient => {
+                const li = document.createElement('li');
+                li.textContent = ingredient;
+                ingredientsList.appendChild(li);
+            });
+           
+            // Populate instructions
+            const instructionsList = document.getElementById('modal-instructions');
+            instructionsList.innerHTML = '';
+            recipe.instructions.forEach(instruction => {
+                const li = document.createElement('li');
+                li.textContent = instruction;
+                instructionsList.appendChild(li);
+            });
+           
+            // Show modal
+            document.getElementById('recipe-modal').style.display = 'block';
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('recipe-modal').style.display = 'none';
+        }
+
+        // Show random recipe
+        function showRandomRecipe() {
+            const categories = Object.keys(recipes);
+            const randomCategory = categories[Math.floor(Math.random() * categories.length)];
+            const randomRecipe = recipes[randomCategory][Math.floor(Math.random() * recipes[randomCategory].length)];
+           
+            openRecipe(randomCategory, randomRecipe.name);
+        }
+
+        // Handle add recipe button click
+        function handleAddRecipeClick() {
+            if (!isLoggedIn) {
+                alert("Please log in or sign up to add a recipe!");
+                openAuthModal();
+                return;
+            }
+           
+            openAddRecipeModal();
+        }
+
+        // Open add recipe modal
+        function openAddRecipeModal() {
+            document.getElementById('add-recipe-modal').style.display = 'block';
+            resetAddRecipeForm();
+        }
+
+        // Close add recipe modal
+        function closeAddRecipeModal() {
+            document.getElementById('add-recipe-modal').style.display = 'none';
+        }
+
+        // Reset add recipe form
+        function resetAddRecipeForm() {
+            // Reset to step 1
+            document.querySelectorAll('.add-recipe-step').forEach(step => {
+                step.classList.remove('active');
+            });
+            document.getElementById('step1').classList.add('active');
+           
+            // Clear inputs
+            document.getElementById('ingredients-container').innerHTML = `
+                <div class="ingredient-item">
+                    <input type="text" placeholder="Enter ingredient" class="ingredient-input">
+                    <button class="remove-ingredient" onclick="removeIngredient(this)">×</button>
+                </div>
+            `;
+            document.getElementById('instructions-input').value = '';
+            document.getElementById('instructions-review').innerHTML = '';
+            document.getElementById('recipe-name-input').value = '';
+            document.getElementById('cooking-time-input').value = '';
+            document.getElementById('difficulty-input').value = 'Medium';
+            document.getElementById('servings-input').value = '';
+            document.getElementById('heat-input').value = '🔥🔥';
+            document.getElementById('category-input').value = 'American Classics';
+        }
+
+        // Add ingredient input
+        function addIngredient() {
+            const container = document.getElementById('ingredients-container');
+            const newIngredient = document.createElement('div');
+            newIngredient.className = 'ingredient-item';
+            newIngredient.innerHTML = `
+                <input type="text" placeholder="Enter ingredient" class="ingredient-input">
+                <button class="remove-ingredient" onclick="removeIngredient(this)">×</button>
+            `;
+            container.appendChild(newIngredient);
+        }
+
+        // Remove ingredient input
+        function removeIngredient(button) {
+            const container = document.getElementById('ingredients-container');
+            if (container.children.length > 1) {
+                button.parentElement.remove();
+            }
+        }
+
+        // Navigate to next step
+        function nextStep(stepNumber) {
+            document.querySelectorAll('.add-recipe-step').forEach(step => {
+                step.classList.remove('active');
+            });
+            document.getElementById(`step${stepNumber}`).classList.add('active');
+        }
+
+        // Navigate to previous step
+        function prevStep(stepNumber) {
+            document.querySelectorAll('.add-recipe-step').forEach(step => {
+                step.classList.remove('active');
+            });
+            document.getElementById(`step${stepNumber}`).classList.add('active');
+        }
+
+        // Process instructions
+        function processInstructions() {
+            const instructionsText = document.getElementById('instructions-input').value;
+            const instructionsArray = instructionsText.split('\n').filter(instruction => instruction.trim() !== '');
+           
+            const reviewContainer = document.getElementById('instructions-review');
+            reviewContainer.innerHTML = '';
+           
+            instructionsArray.forEach((instruction, index) => {
+                const instructionBox = document.createElement('div');
+                instructionBox.className = 'instruction-box';
+                instructionBox.textContent = `${index + 1}. ${instruction}`;
+                reviewContainer.appendChild(instructionBox);
+            });
+           
+            nextStep(3);
+        }
+
+        // Publish recipe
+        function publishRecipe() {
+            // Collect all data
+            const ingredients = Array.from(document.querySelectorAll('.ingredient-input'))
+                .map(input => input.value)
+                .filter(value => value.trim() !== '');
+               
+            const instructionsText = document.getElementById('instructions-input').value;
+            const instructions = instructionsText.split('\n').filter(instruction => instruction.trim() !== '');
+           
+            const name = document.getElementById('recipe-name-input').value;
+            const time = document.getElementById('cooking-time-input').value;
+            const difficulty = document.getElementById('difficulty-input').value;
+            const servings = document.getElementById('servings-input').value;
+            const heat = document.getElementById('heat-input').value;
+            const category = document.getElementById('category-input').value;
+           
+            // Validate data
+            if (!name || ingredients.length === 0 || instructions.length === 0 || !time || !servings) {
+                alert("Please fill in all required fields!");
+                return;
+            }
+           
+            // Create new recipe object
+            const newRecipe = {
+                name,
+                ingredients,
+                instructions,
+                time,
+                difficulty,
+                servings,
+                heat,
+                category,
+                publisher: currentUser.username,
+                likes: 0,
+                dislikes: 0
+            };
+           
+            // Add to recipes (in a real app, this would be sent to a server)
+            if (!recipes[category]) {
+                recipes[category] = [];
+            }
+            recipes[category].push(newRecipe);
+           
+            // Close modal and refresh display
+            closeAddRecipeModal();
+            displayRecipes('all');
+           
+            alert("Recipe published successfully!");
+        }
+
+        // Handle like
+        function handleLike(category, recipeName) {
+            if (!isLoggedIn) {
+                alert("Please log in to like recipes!");
+                return;
+            }
+           
+            const recipe = recipes[category].find(r => r.name === recipeName);
+            if (recipe) {
+                recipe.likes++;
+                displayRecipes('all');
+               
+                // If the recipe modal is open, update it
+                if (document.getElementById('recipe-modal').style.display === 'block') {
+                    document.getElementById('like-count').textContent = recipe.likes;
+                }
+            }
+        }
+
+        // Handle dislike
+        function handleDislike(category, recipeName) {
+            if (!isLoggedIn) {
+                alert("Please log in to dislike recipes!");
+                return;
+            }
+           
+            const recipe = recipes[category].find(r => r.name === recipeName);
+            if (recipe) {
+                recipe.dislikes++;
+                displayRecipes('all');
+               
+                // If the recipe modal is open, update it
+                if (document.getElementById('recipe-modal').style.display === 'block') {
+                    document.getElementById('dislike-count').textContent = recipe.dislikes;
+                }
+            }
+        }
+
+        // Open auth modal
+        function openAuthModal() {
+            document.getElementById('auth-modal').style.display = 'block';
+            showAuthForm('login');
+        }
+
+        // Close auth modal
+        function closeAuthModal() {
+            document.getElementById('auth-modal').style.display = 'none';
+        }
+
+        // Show auth form
+        function showAuthForm(formType) {
+            document.querySelectorAll('.auth-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.auth-form').forEach(form => {
+                form.classList.remove('active');
+            });
+           
+            if (formType === 'login') {
+                document.querySelector('.auth-tab:nth-child(1)').classList.add('active');
+                document.getElementById('login-form').classList.add('active');
+            } else {
+                document.querySelector('.auth-tab:nth-child(2)').classList.add('active');
+                document.getElementById('signup-form').classList.add('active');
+            }
+        }
+
+        // Login
+        function login() {
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+           
+            if (!username || !password) {
+                alert("Please enter both username and password!");
+                return;
+            }
+           
+            // In a real app, this would be an API call
+            // For demo purposes, we'll just set the user
+            currentUser = {
+                username: username,
+                email: `${username}@example.com`
+            };
+           
+            isLoggedIn = true;
+            localStorage.setItem('blazeKitchenUser', JSON.stringify(currentUser));
+           
+            updateUserInterface();
+            closeAuthModal();
+           
+            alert(`Welcome back, ${username}!`);
+        }
+
+        // Signup
+        function signup() {
+            const username = document.getElementById('signup-username').value;
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+            const confirm = document.getElementById('signup-confirm').value;
+           
+            if (!username || !email || !password || !confirm) {
+                alert("Please fill in all fields!");
+                return;
+            }
+           
+            if (password !== confirm) {
+                alert("Passwords do not match!");
+                return;
+            }
+           
+            // In a real app, this would be an API call
+            // For demo purposes, we'll just set the user
+            currentUser = {
+                username: username,
+                email: email
+            };
+           
+            isLoggedIn = true;
+            localStorage.setItem('blazeKitchenUser', JSON.stringify(currentUser));
+           
+            updateUserInterface();
+            closeAuthModal();
+           
+            alert(`Welcome to Blaze Kitchen, ${username}!`);
+        }
+
+        // Logout
+        function logout() {
+            currentUser = null;
+            isLoggedIn = false;
+            localStorage.removeItem('blazeKitchenUser');
+           
+            updateUserInterface();
+           
+            alert("You have been logged out successfully!");
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const recipeModal = document.getElementById('recipe-modal');
+            if (event.target === recipeModal) {
+                closeModal();
+            }
+           
+            const addRecipeModal = document.getElementById('add-recipe-modal');
+            if (event.target === addRecipeModal) {
+                closeAddRecipeModal();
+            }
+           
+            const authModal = document.getElementById('auth-modal');
+            if (event.target === authModal) {
+                closeAuthModal();
+            }
+        }
+    </script>
+</body>
+</html>
